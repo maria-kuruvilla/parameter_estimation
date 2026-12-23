@@ -1144,7 +1144,108 @@ ggplot(scaled_variance_combined %>% filter(parameter == "alpha", clones <30, sce
     
     name = "Scenarios"
   ) +
-  theme_classic()
+  theme_classic()+
+  theme(axis.title = element_text(size = 14),
+        axis.text = element_text(size = 12),
+        legend.title = element_text(size = 14),
+        legend.text = element_text(size = 12))
+
+ggsave(here("simulation", "figures", "data_cloning_alpha_scaled_variance_all_scenarios.png"), width = 8, height = 6, dpi = 300)
+
+
+ggplot(scaled_variance_combined %>% filter(parameter == "alpha", clones <30, scenario == "base"))+
+  # Changed x to 'clones'
+  
+  geom_line(aes(x = clones, y = scaled_variance, group = scenario, color = scenario), size = 1.2, alpha = 0.5)+
+  geom_point(aes(x = clones, y = scaled_variance, color = scenario), size = 3) +
+  
+  facet_grid(generating_model~fitting_model, scales = "free", labeller = labeller(
+    generating_model = c("Beverton-Holt" = "Generating Model: Beverton-Holt", 
+                         "Ricker" = "Generating Model: Ricker"),
+    fitting_model = c("Beverton-Holt" = "Fitting Model: Beverton-Holt", 
+                      "Ricker" = "Fitting Model: Ricker"))) +
+  
+  # Log scale makes the 1/k curve a straight line, vastly improving readability
+  # scale_x_continuous(trans = "log2", breaks = c(1, 2, 4, 8, 16)) +
+  # scale_y_continuous(trans = "log2", breaks = c(0.001, 0.1, 0.5, 1)) +
+  # 
+  labs(x = "Number of Clones (k)", y = "Scaled Variance", color = "Parameter")+
+  stat_function(
+    fun = function(x) 1/x, 
+    aes(color = "Ideal (1/k)"), 
+    linetype = "dashed", 
+    size = 1,
+    alpha = 0.7
+  ) +
+  scale_color_manual(
+    values = c("Ideal (1/k)" = "black", 
+               "base" = "gray", 
+               "low sigma" = "#1B9E77", 
+               "low minimum spawner abundance" = "#7570B3"),
+    labels = c("Base",
+               "Ideal (1/k)",
+               "Low Minimum\nSpawner Abundance",
+               "Low Error"
+    ),
+    
+    name = "Scenarios"
+  ) +
+  theme_classic()+
+  theme(axis.title = element_text(size = 14),
+        axis.text = element_text(size = 12),
+        legend.title = element_text(size = 14),
+        legend.text = element_text(size = 12))
+
+ggsave(here("simulation", "figures", "data_cloning_alpha_scaled_variance_med_sigma.png"), width = 8, height = 6, dpi = 300)
+
+
+
+ggplot(scaled_variance_combined %>% filter(parameter == "alpha", clones <30, scenario == "base"))+
+  # Changed x to 'clones'
+  
+  # geom_line(aes(x = clones, y = scaled_variance, group = scenario, color = scenario), size = 1.2, alpha = 0.5)+
+  # geom_point(aes(x = clones, y = scaled_variance, color = scenario), size = 3) +
+  # 
+  # facet_grid(generating_model~fitting_model, scales = "free", labeller = labeller(
+  #   generating_model = c("Beverton-Holt" = "Generating Model: Beverton-Holt", 
+  #                        "Ricker" = "Generating Model: Ricker"),
+  #   fitting_model = c("Beverton-Holt" = "Fitting Model: Beverton-Holt", 
+  #                     "Ricker" = "Fitting Model: Ricker"))) +
+  # 
+  # # Log scale makes the 1/k curve a straight line, vastly improving readability
+  scale_x_continuous(trans = "log2", breaks = c(1, 2, 4, 8, 16)) +
+  xlim(1, 30) +
+  # # scale_y_continuous(trans = "log2", breaks = c(0.001, 0.1, 0.5, 1)) +
+  #
+  labs(x = "Number of Clones (k)", y = "Scaled Variance", color = "Parameter")+
+  stat_function(
+    fun = function(x) 1/x, 
+    # aes(color = "Ideal (1/k)"), 
+    colour = 'black',
+    linetype = "dashed", 
+    size = 1,
+    alpha = 0.7
+  ) +
+  # scale_color_manual(
+  #   values = c("Ideal (1/k)" = "black",
+  #              "base" = "gray",
+  #              "low sigma" = "#1B9E77",
+  #              "low minimum spawner abundance" = "#7570B3"),
+  #   labels = c("Base",
+  #              "Ideal (1/k)",
+  #              "Low Minimum\nSpawner Abundance",
+  #              "Low Error"
+  #   ),
+  # 
+  #   name = "Scenarios"
+  # ) +
+  theme_classic()+
+  theme(axis.title = element_text(size = 14),
+        axis.text = element_text(size = 12),
+        legend.title = element_text(size = 14),
+        legend.text = element_text(size = 12))
+
+ggsave(here("simulation", "figures", "data_cloning_example.png"), width = 8, height = 6, dpi = 300)
 
 
 

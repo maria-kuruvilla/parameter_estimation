@@ -81,7 +81,7 @@ $\epsilon \sim N(0,\sigma)$
 simulation_results_wo_age <- read_csv(here("simulation",
                                            "stan_models",
                                            "output",
-                                           "simulation_fitting_results_wo_age_200.csv"))
+                                           "simulation_fitting_results_wo_age_w_msy_200.csv"))
 
 
 ggplot(simulation_results_wo_age %>% 
@@ -98,6 +98,72 @@ ggplot(simulation_results_wo_age %>%
   theme_classic()
 
 
+```
+
+
+### Derviation for Maximum Sustainable Yield
+
+#### Ricker Model
+
+The yield Y is defined as:
+
+$Y = R - S = Se^{\alpha - \frac{S}{S_{max}}} - S$.
+
+At Maximum Sustainable Yield, $\frac{dY}{dS} = 0$. Based on the solution by Scheuerell 2016, we use the Lambert Function $W(z)$ to get an explicit solution for $S_{MSY}$, which solves equations of the form $z = W(z)e^{W(z)}$. Let $x = 1 - \frac{S}{S_{max}}$.
+
+
+Substitute $x$ into our equation:
+$$e^{\alpha - (1 - x)} \cdot x = 1$$
+$$x \cdot e^{\alpha - 1 + x} = 1$$
+$$x \cdot e^x \cdot e^{\alpha - 1} = 1$$
+$$x e^x = e^{1 - \alpha}$$
+By the definition of the Lambert W function, if $x e^x = z$, then $x = W(z)$. Therefore:
+$$x = W_0(e^{1 - \alpha})$$
+
+
+Substituting this back to find $S_{MSY}$, we get:
+$$S_{MSY} = S_{max} \left( 1 - W_0(e^{1 - \alpha}) \right)$$
+
+
+
+
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+
+
+
+ggplot(simulation_results_wo_age %>% 
+         filter(parameter == "Smsy"), aes(x = Smsy, y = estimate_median)) +
+  # geom_point(aes(color = alpha),alpha = 0.5, size = 2) +
+  geom_pointrange(aes(ymin= estimate_lower, ymax = estimate_upper, color = sigma), size = 0.5, alpha = 0.5)+
+  coord_trans(y="log10") + 
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  scale_y_continuous(labels = scales::comma, breaks = c(1000, 10000, 100000)) +
+  
+  facet_wrap(~ paste("Data model: ",generating_model) + paste("Fitting model: ",fitting_model)) +
+  labs(x = "True spawner level at MSY", y = "Estimated spawner level at MSY") +
+  # scale_color_gradient2(name = 'alpha',
+  #                       low = pal[2], mid = 'gray', high = pal[4], midpoint = 5) +
+  scale_color_gradientn(name = 'sigma',
+                        colors = pal)+
+  theme_classic()
+
+
+ggplot(simulation_results_wo_age %>% 
+         filter(parameter == "msy"), aes(x = msy, y = estimate_median)) +
+  # geom_point(aes(color = alpha),alpha = 0.5, size = 2) +
+  geom_pointrange(aes(ymin= estimate_lower, ymax = estimate_upper, color = sigma), size = 0.5, alpha = 0.5)+
+  coord_trans(y="log10") + 
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  scale_y_continuous(labels = scales::comma, breaks = c(1000, 10000, 100000)) +
+  
+  facet_wrap(~ paste("Data model: ",generating_model) + paste("Fitting model: ",fitting_model)) +
+  labs(x = "True Sustainable Harvest", y = "Estimated Sustainable Harvest") +
+  # scale_color_gradient2(name = 'alpha',
+  #                       low = pal[2], mid = 'gray', high = pal[4], midpoint = 5) +
+  scale_color_gradientn(name = 'sigma',
+                        colors = pal)+
+  theme_classic()
 
 
 ```
@@ -207,7 +273,7 @@ We simulated 300 different datasets and fit both the Ricker model and the Bevert
 simulation_results_diff_pars <- read_csv(here("simulation",
                                               "stan_models",
                                               "output",
-                                              "simulation_fitting_results_w_age_sim_383.csv"))
+                                              "simulation_fitting_results_w_age_sim_500.csv"))
 
  
 ggplot(simulation_results_diff_pars %>% 
@@ -232,12 +298,48 @@ ggplot(simulation_results_diff_pars %>%
   scale_y_continuous(labels = scales::comma, breaks = c(1000, 10000, 100000)) +
   
   facet_wrap(~ paste("Data model: ",generating_model) + paste("Fitting model: ",fitting_model)) +
-  labs(x = "True S_MSY", y = "Estimated S_MSY") +
+  labs(x = "True spawner level at MSY", y = "Estimated spawner level at MSY") +
   # scale_color_gradient2(name = 'alpha',
   #                       low = pal[2], mid = 'gray', high = pal[4], midpoint = 5) +
   scale_color_gradientn(name = 'sigma',
                         colors = pal)+
   theme_classic()
+
+
+ggplot(simulation_results_diff_pars %>% 
+         filter(parameter == "Umsy"), aes(x = Umsy, y = estimate_median)) +
+  # geom_point(aes(color = alpha),alpha = 0.5, size = 2) +
+  geom_pointrange(aes(ymin= estimate_lower, ymax = estimate_upper, color = sigma), size = 0.5, alpha = 0.5)+
+  # coord_trans(y="log10") + 
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  # scale_y_continuous(labels = scales::comma, breaks = c(1000, 10000, 100000)) +
+  
+  facet_wrap(~ paste("Data model: ",generating_model) + paste("Fitting model: ",fitting_model)) +
+  labs(x = "True Sustainable Harvest", y = "Estimated Sustainable Harvest") +
+  # scale_color_gradient2(name = 'alpha',
+  #                       low = pal[2], mid = 'gray', high = pal[4], midpoint = 5) +
+  scale_color_gradientn(name = 'sigma',
+                        colors = pal)+
+  theme_classic()
+
+
+ggplot(simulation_results_diff_pars %>% 
+         filter(parameter == "msy"), aes(x = msy, y = estimate_median)) +
+  # geom_point(aes(color = alpha),alpha = 0.5, size = 2) +
+  geom_pointrange(aes(ymin= estimate_lower, ymax = estimate_upper, color = sigma), size = 0.5, alpha = 0.5)+
+  coord_trans(y="log10") + 
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  scale_y_continuous(labels = scales::comma, breaks = c(1000, 10000, 100000)) +
+  
+  facet_wrap(~ paste("Data model: ",generating_model) + paste("Fitting model: ",fitting_model)) +
+  labs(x = "True Maximum Sustainable Yield", y = "Estimated Maximum Sustainable Yield") +
+  # scale_color_gradient2(name = 'alpha',
+  #                       low = pal[2], mid = 'gray', high = pal[4], midpoint = 5) +
+  scale_color_gradientn(name = 'sigma',
+                        colors = pal)+
+  theme_classic()
+
+
 
 
 

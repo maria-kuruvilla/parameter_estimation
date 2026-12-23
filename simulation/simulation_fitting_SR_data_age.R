@@ -562,6 +562,34 @@ if(Sys.info()[1] == "Windows") {
                           colors = pal)+
     theme_classic()
   
+  ggplot(model_results_w_spawner_combined_df_new %>% 
+           filter(parameter == "msy"), aes(x = msy, y = estimate_median)) +
+    # geom_point(aes(color = alpha),alpha = 0.5, size = 2) +
+    geom_pointrange(aes(ymin= estimate_lower, ymax = estimate_upper, color = sigma), size = 0.5, alpha = 0.5)+
+    coord_trans(y="log10") + 
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+    scale_y_continuous(labels = scales::comma, breaks = c(1000, 10000, 100000)) +
+    facet_wrap(~ paste("Data model: ",generating_model) + paste("Fitting model: ",fitting_model), scale = "free_y") +
+    labs(x = "True MSY", y = "Estimated MSY") +
+    scale_color_gradientn(name = 'sigma',
+                          colors = pal)+
+    theme_classic()
+  
+  ggplot(model_results_w_spawner_combined_df_new %>% 
+           filter(parameter == "Umsy"), aes(x = Umsy, y = estimate_median)) +
+    # geom_point(aes(color = alpha),alpha = 0.5, size = 2) +
+    geom_pointrange(aes(ymin= estimate_lower, ymax = estimate_upper, color = sigma), size = 0.5, alpha = 0.5)+
+    # coord_trans(y="log10") + 
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+    scale_y_continuous(labels = scales::comma, breaks = c(1000, 10000, 100000)) +
+    facet_wrap(~ paste("Data model: ",generating_model) + paste("Fitting model: ",fitting_model), scale = "free_y") +
+    labs(x = "True U_MSY", y = "Estimated U_MSY") +
+    scale_color_gradientn(name = 'sigma',
+                          colors = pal)+
+    theme_classic()
+  
+  
+  
 } else{
   print("running on server")
   
